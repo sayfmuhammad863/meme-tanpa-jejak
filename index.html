@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MemeTanpaJejak — Launch & Trading Memecoin Privat (Simulasi)</title>
+<style>
+  body{font-family:system-ui,sans-serif;margin:0;background:#101014;color:#f2f2f2}
+  main{max-width:880px;margin:0 auto;padding:24px 16px 48px}
+  .banner{background:#fff200;color:#111;font-weight:700;padding:10px 14px;border-radius:10px}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:16px}
+  @media(max-width:640px){.grid{grid-template-columns:1fr}}
+  .card{background:#1b1b22;border:1px solid #333;border-radius:14px;padding:16px}
+  button{background:#fff200;color:#111;border:0;border-radius:10px;padding:10px 16px;font-weight:700;cursor:pointer;margin:4px 4px 4px 0}
+  button.ghost{background:#26262f;color:#f2f2f2;border:1px solid #444}
+  pre{white-space:pre-wrap;word-break:break-word;background:#121218;padding:12px;border-radius:10px;font-size:13px}
+  .muted{color:#aaa}
+</style>
+</head>
+<body>
+<main>
+  <p class="banner">SIMULASI EDUKASI — bukan Four.meme asli, tanpa wallet, tanpa transaksi, tanpa dana.</p>
+  <h1>MemeTanpaJejak</h1>
+  <p>Memecoin itu publik dan seru — tapi jejak on-chain kreator &amp; trader juga publik selamanya.
+  Simulator ini memodelkan alur launch + trading privat: apa yang tetap terlihat publik
+  (harga, supply, volume agregat — aturan main bisa diverifikasi siapa pun), dan apa yang
+  disembunyikan (identitas kreator, siapa beli berapa, tier reputasi tanpa membuka nominal).</p>
+
+  <div>
+    <button id="step">Langkah berikutnya</button>
+    <button id="reset" class="ghost">Ulangi</button>
+    <span id="label" class="muted"></span>
+  </div>
+
+  <div class="grid">
+    <section class="card"><h2>👀 Yang dilihat publik</h2><pre id="public">—</pre></section>
+    <section class="card"><h2>🔐 Yang dilihat Budi (diri sendiri)</h2><pre id="self">—</pre></section>
+  </div>
+
+  <section class="card" style="margin-top:16px">
+    <h2>Kenapa ini penting buat kreator meme?</h2>
+    <ul>
+      <li><b>Launch anonim:</b> token tetap viral, identitas kreator tidak jadi target.</li>
+      <li><b>Posisi tersembunyi:</b> strategi &amp; ukuran posisi tidak bisa di-copy-trade / di-front-run dari jejak publik.</li>
+      <li><b>Reputasi privat:</b> buktikan tier "pendukung awal" untuk reward/akses tanpa membuka nominal.</li>
+      <li><b>Aturan tetap publik:</b> harga bonding curve, supply, dan volume agregat bisa dicek siapa pun.</li>
+    </ul>
+    <p class="muted">Model privasi di simulator ini adalah penyederhanaan edukasi (pemisahan tampilan
+    publik vs diri). Implementasi nyata membutuhkan teknologi shielded/ZK di atas BNB Chain —
+    lihat README untuk roadmap integrasi data publik Four.meme/BSC secara read-only.</p>
+  </section>
+</main>
+<script type="module">
+import { createMarket, trade, publicView, selfView } from "./sim.js";
+
+const steps = [
+  ["1. Sari launch token KOPI secara shielded — publik tidak tahu kreatornya", (m) => m],
+  ["2. Budi beli 600 secara shielded — publik hanya lihat volume agregat naik", (m) => trade(m, { trader: "Budi", amount: 600, mode: "shielded" })],
+  ["3. Citra beli 50 secara publik — trade-nya transparan (kontras)", (m) => trade(m, { trader: "Citra", amount: 50, mode: "public" })],
+  ["4. Budi jual 100 secara shielded — posisi & tier-nya tetap privat", (m) => trade(m, { trader: "Budi", side: "sell", amount: 100, mode: "shielded" })],
+];
+let market, i;
+function reset() {
+  market = createMarket({ token: "KOPI", creator: "Sari", creatorMode: "shielded" });
+  i = 0; render("Siap. Tekan “Langkah berikutnya”.");
+}
+function render(label) {
+  document.getElementById("label").textContent = label;
+  document.getElementById("public").textContent = JSON.stringify(publicView(market), null, 2);
+  document.getElementById("self").textContent = JSON.stringify(selfView(market, "Budi"), null, 2);
+}
+document.getElementById("step").onclick = () => {
+  if (i >= steps.length) return render("Selesai — ulangi untuk melihat lagi.");
+  const [label, fn] = steps[i++]; fn(market); render(label);
+};
+document.getElementById("reset").onclick = reset;
+reset();
+</script>
+</body>
+</html>

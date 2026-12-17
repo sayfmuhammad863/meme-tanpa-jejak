@@ -1,0 +1,1 @@
+{"description":"Interactive simulator of private memecoin launch/trading flows (Four.meme track concept). Simulation only — no wallet, no chain, no funds.","name":"meme-tanpa-jejak","private":true,"scripts":{"test":"node --test"},"type":"module","version":"0.1.0"}
